@@ -11,7 +11,8 @@ public class GameHub : Hub
     public async Task JoinRoom(string roomName, string userName)
     {
         var room = Rooms.GetOrAdd(roomName, _ => new Room(roomName));
-        room.Players.TryAdd(Context.ConnectionId, new Player(userName));
+        room.Players.TryAdd(Context.ConnectionId, new Player(userName, Context.ConnectionId));
+
 
         await Groups.AddToGroupAsync(Context.ConnectionId, roomName);
         await Clients.Group(roomName).SendAsync("PlayerJoined", userName, room.Players.Values.Select(p => p.Name));
@@ -36,9 +37,20 @@ public class GameHub : Hub
     
         if (room.Players.Values.All(p => p.Answer is not null))
         {
-            var shuffled = room.ShuffleAnswers();  // we’ll update this too
-            await Clients.Group(roomName).SendAsync("ShowResults", shuffled);
+            var shuffled = room.ShuffleAnswers();
+
+            // Pick a random player to see the final result
+            var rand = new Random();
+            var reader = room.Players.Values.ElementAt(rand.Next(room.Players.Count));
+
+            // Send results only to that player
+            await Clients.Client(reader.ConnectionId).SendAsync("ShowResults", shuffled);
+
+            // Optionally notify others that "the reader is reading"
+            await Clients.GroupExcept(roomName, reader.ConnectionId)
+                .SendAsync("ReaderSelected", reader.Name);
         }
+
     }
 
 

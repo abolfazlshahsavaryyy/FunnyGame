@@ -3,6 +3,7 @@ namespace SenSen.Models;
 public class Room
 {
     public string Name { get; }
+    //player id and the object of players
     public ConcurrentDictionary<string, Player> Players { get; } = new();
 
     public Room(string name)
@@ -36,12 +37,15 @@ public class Player
     public string Name { get; }
     public bool IsReady { get; set; }
     public Answer? Answer { get; set; }
+    public string ConnectionId { get; }  // Add this
 
-    public Player(string name)
+    public Player(string name, string connectionId)
     {
         Name = name;
+        ConnectionId = connectionId;
     }
 }
+
 
 public class Answer
 {
