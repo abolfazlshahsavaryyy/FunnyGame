@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "IU2mFS9y1F9EX/bIGE7REkMvHJNHZtr0nnFERpU8Qlw=",
+  "Source": "FunnyGame",
+  "BasePath": "_content/FunnyGame",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "FunnyGame/wwwroot",
+      "Source": "FunnyGame",
+      "ContentRoot": "/home/abolfazl/Documents/ASP.NET Test/SenSen/FunnyGame/wwwroot/",
+      "BasePath": "_content/FunnyGame",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/home/abolfazl/Documents/ASP.NET Test/SenSen/FunnyGame/wwwroot/funnygame.html",
+      "SourceId": "FunnyGame",
+      "SourceType": "Discovered",
+      "ContentRoot": "/home/abolfazl/Documents/ASP.NET Test/SenSen/FunnyGame/wwwroot/",
+      "BasePath": "_content/FunnyGame",
+      "RelativePath": "funnygame.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/funnygame.html"
+    }
+  ]
+}

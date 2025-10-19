@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funny Game</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- SignalR client script -->
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.5/dist/browser/signalr.min.js"></script>
+
+  <style>
+    body {
+      background: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 50px 20px;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 20px;
+    }
+    #result {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #form {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card p-4">
+    <h3 class="mb-3 text-center">Join the Funny Game</h3>
+    <div class="mb-3">
+      <input id="room" type="text" class="form-control" placeholder="Room name (enter 212)">
+    </div>
+    <div class="mb-3">
+      <input id="name" type="text" class="form-control" placeholder="اسمت به فارسی">
+    </div>
+    <div class="d-grid gap-2">
+      <button class="btn btn-primary" onclick="join()">Join Room</button>
+      <button class="btn btn-success" onclick="ready()">Ready</button>
+    </div>
+  </div>
+
+  <div id="form" class="card p-4" style="display:none;">
+    <h4 class="mb-3 text-center">Enter your sentence parts</h4>
+    <div class="mb-3">
+      <input id="who" type="text" class="form-control" placeholder="با کی ؟">
+    </div>
+    <div class="mb-3">
+      <input id="where" type="text" class="form-control" placeholder="کجا ؟">
+    </div>
+    <div class="mb-3">
+      <input id="when" type="text" class="form-control" placeholder="چه زمانی ؟">
+    </div>
+    <div class="mb-3">
+      <input id="doing" type="text" class="form-control" placeholder="چکار میکردند ؟">
+    </div>
+    <div class="d-grid gap-2">
+      <button class="btn btn-warning" onclick="sendForm()">Send</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <!-- Bootstrap JS (optional for interactive components) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Create connection to SignalR hub
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("http://172.18.222.75:5000/gamehub")
+        .build();
+
+    let room;
+
+    // Server -> client messages
+    connection.on("PlayerJoined", (user, players) => {
+      console.log(user + " joined", players);
+    });
+
+    connection.on("AllReady", () => {
+      document.getElementById("form").style.display = "block";
+    });
+
+    connection.on("ShowResults", (results) => {
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = '';
+      results.forEach(r => {
+        const p = document.createElement('p');
+        p.textContent = r;
+        resultDiv.appendChild(p);
+      });
+    });
+
+    // Client -> server messages
+    async function join() {
+      room = document.getElementById("room").value;
+      const name = document.getElementById("name").value;
+      await connection.start();
+      await connection.invoke("JoinRoom", room, name);
+    }
+
+    async function ready() {
+      await connection.invoke("SetReady", room);
+    }
+
+    async function sendForm() {
+      const who = document.getElementById("who").value;
+      const where = document.getElementById("where").value;
+      const doing = document.getElementById("doing").value;
+      const when = document.getElementById("when").value;  // new field
+      await connection.invoke("SubmitForm", room, who, where, doing, when);
+    }
+
+  </script>
+</body>
+</html>
